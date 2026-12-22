@@ -14,6 +14,9 @@ public class AgreementDiscount {
         if (fee < 0) {
             throw new IllegalArgumentException("Fee must not be negative");
         }
+        if (purchaseAmount < 0) {
+            throw new IllegalArgumentException("Purchase amount must not be negative");
+        }
         int amount = applyAgreement(fee, agreement);
         if (purchaseAmount >= PURCHASE_THRESHOLD) {
             amount -= PURCHASE_REBATE;
