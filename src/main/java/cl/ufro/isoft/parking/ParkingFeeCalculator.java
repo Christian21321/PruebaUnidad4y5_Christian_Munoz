@@ -40,8 +40,8 @@ public class ParkingFeeCalculator {
                             hours = hours + 1;
                         }
                         total = hours * 600;
-                        if (total > 9600) {
-                            total = 9600;
+                        if (total > 4800) {
+                            total = 4800;
                         }
                         if (weekend == true) {
                             total = total + total * 20 / 100;
