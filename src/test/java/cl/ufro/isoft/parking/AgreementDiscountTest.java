@@ -1,6 +1,7 @@
 package cl.ufro.isoft.parking;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -56,5 +57,13 @@ class AgreementDiscountTest {
     })
     void finalAmountIsNeverNegative(int fee, String agreement, int purchases, int expected) {
         assertEquals(expected, discount.apply(fee, agreement, purchases));
+    }
+
+    @ParameterizedTest(name = "R5: convenio desconocido \"{0}\" lanza IllegalArgumentException")
+    @ValueSource(strings = {"VIP", "student"})
+    void rejectsUnknownAgreement(String agreement) {
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                () -> discount.apply(2400, agreement, 0));
+        assertEquals("Agreement without barrier", exception.getMessage());
     }
 }
