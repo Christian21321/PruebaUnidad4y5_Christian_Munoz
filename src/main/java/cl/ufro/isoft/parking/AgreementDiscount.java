@@ -16,6 +16,6 @@ public class AgreementDiscount {
         if (purchaseAmount >= 20000) {
             amount = amount - 1000;
         }
-        return amount;
+        return Math.max(0, amount);
     }
 }
