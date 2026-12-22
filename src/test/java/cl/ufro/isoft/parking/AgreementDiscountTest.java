@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
@@ -65,5 +66,17 @@ class AgreementDiscountTest {
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
                 () -> discount.apply(2400, agreement, 0));
         assertEquals("Agreement without barrier", exception.getMessage());
+    }
+
+    @ParameterizedTest(name = "R5: tarifa negativa ${0} lanza IllegalArgumentException")
+    @ValueSource(ints = {-1, -2400})
+    void rejectsNegativeFee(int fee) {
+        assertThrows(IllegalArgumentException.class, () -> discount.apply(fee, "STUDENT", 0));
+    }
+
+    @Test
+    @DisplayName("R5: tarifa $0 es válida")
+    void acceptsZeroFee() {
+        assertEquals(0, discount.apply(0, "STUDENT", 0));
     }
 }
