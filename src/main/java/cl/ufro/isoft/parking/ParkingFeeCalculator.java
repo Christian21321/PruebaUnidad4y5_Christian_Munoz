@@ -9,7 +9,6 @@ public class ParkingFeeCalculator {
     public int calculate(int minutes, String vehicleType, boolean weekend) {
         int total = 0;
         int hours = 0;
-        int discount = 0;
         if (minutes < 0 || minutes > 1440) {
             throw new IllegalArgumentException("Minutes must be between 0 and 1440");
         }
@@ -26,7 +25,7 @@ public class ParkingFeeCalculator {
                     if (total > 9600) {
                         total = 9600;
                     }
-                    if (weekend == true) {
+                    if (weekend) {
                         total = total + total * 20 / 100;
                     }
                 }
@@ -43,7 +42,7 @@ public class ParkingFeeCalculator {
                         if (total > 4800) {
                             total = 4800;
                         }
-                        if (weekend == true) {
+                        if (weekend) {
                             total = total + total * 20 / 100;
                         }
                     }
@@ -60,7 +59,7 @@ public class ParkingFeeCalculator {
                             if (total > 12000) {
                                 total = 12000;
                             }
-                            if (weekend == true) {
+                            if (weekend) {
                                 total = total + total * 20 / 100;
                             }
                         }
@@ -72,10 +71,6 @@ public class ParkingFeeCalculator {
         } else {
             throw new IllegalArgumentException("Invalid vehicle type");
         }
-        // if (minutes > 600) {
-        //     total = total - 500;
-        // }
-        System.out.println("Calculated total: " + total);
         return total;
     }
 }
