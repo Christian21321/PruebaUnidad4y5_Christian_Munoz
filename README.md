@@ -2,7 +2,7 @@
 
 Proyecto base para la Prueba Unidades 4 y 5 de Ingeniería de Software (ICC712), UFRO.
 
-**Estudiante:** _escriba aquí su nombre y apellido_
+**Estudiante:** Christian Muñoz
 
 Incluye:
 
