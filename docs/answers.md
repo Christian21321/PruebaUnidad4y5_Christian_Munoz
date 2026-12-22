@@ -230,3 +230,76 @@ Los totales incluyen las 51 pruebas de los desafíos 1 y 2, que siguen pasando e
 `apply` valida las entradas, aplica el convenio con un `switch` (el `default` rechaza los desconocidos), descuenta la rebaja por compras y acota a 0 con `Math.max`. El descuento usa división entera sobre `long`, que descarta los decimales y evita el desbordamiento. Cobertura de `AgreementDiscount`: 100 % de líneas y ramas.
 
 ## Desafío 4: Calidad con SonarQube
+
+Servidor: SonarQube Community Build 26.12 local (`http://localhost:9000`), proyecto `parking`, perfil de calidad por defecto para Java (**Sonar way core**) y quality gate por defecto. Comando usado en ambos análisis:
+
+```bash
+./mvnw clean verify sonar:sonar -Dsonar.token=<token>
+```
+
+### Análisis 1: código recibido
+
+Se analizó el código tal como venía en el template (commit `923b6eb`, exportado con `git archive`), sin pruebas.
+
+![Dashboard del código recibido](img/01-sonar-original-dashboard.png)
+
+![Duplicación del código recibido](img/02-sonar-original-measures.png)
+
+![Complejidad cognitiva del código recibido](img/03-sonar-original-complexity.png)
+
+| Archivo | Líneas de código | Complejidad ciclomática | Complejidad cognitiva | Duplicación | Cobertura |
+|---|---|---|---|---|---|
+| `ParkingFeeCalculator.java` | 72 | 19 | **76** | **62,2 %** (51 líneas, 2 bloques) | 0 % |
+| `PenaltyCalculator.java` | 19 | 6 | 7 | 0 % | 0 % |
+
+### Qué se decidió refactorizar y por qué
+
+El perfil *Sonar way core* no levantó issues (0 bugs, 0 vulnerabilidades, 0 code smells), así que la decisión se basó en las **métricas** que sí marcó en rojo:
+
+| Hallazgo de SonarQube | Diagnóstico | Decisión | Commit |
+|---|---|---|---|
+| Cobertura 0 % (55 líneas sin cubrir) | Código que nunca se había probado | Pruebas de los desafíos 1 a 3 | `feature/tests`, `feature/tdd` |
+| Duplicación 62,2 % en `ParkingFeeCalculator` | Los bloques de CAR, MOTORCYCLE y PICKUP son copias que solo cambian tarifa y tope. **Ambos defectos del Desafío 1 nacieron de esta duplicación**: el `< 15` estaba repetido tres veces y el tope de moto quedó copiado del de auto. | `enum VehicleType` con la tarifa por hora y **un solo camino de cálculo**. Agregar un tipo de vehículo nuevo es agregar una constante. | `73fc210` |
+| Complejidad cognitiva 76 en un solo método | Cinco niveles de `if/else` anidados | Cláusulas de guarda (validar, tiempo gratis, cobrar) y métodos `billableHours` y `withWeekendSurcharge` | `73fc210` |
+| Números mágicos (1440, 15, 60, 8, 20) | Reglas de negocio escondidas en literales | Constantes con nombre (`MAX_MINUTES`, `FREE_MINUTES`, `MAX_BILLABLE_HOURS`, …). El tope se expresa como 8 horas, igual que en la regla 4. | `73fc210` |
+| `PenaltyCalculator`: complejidad 6, cognitiva 7, sin issues | Riesgo bajo (ver Desafío 2) | **No se refactoriza**; así se conserva además el grafo del Desafío 2 | — |
+
+Además se hizo una revisión manual de los *code smells* clásicos que *Sonar way core* no incluye (las reglas java:S106, S125, S1125 y S1481 no están activas en ese perfil): `System.out.println` en producción, código comentado, `weekend == true` y la variable `discount` sin uso. Se eliminaron en `833e176`.
+
+Todo el refactor se hizo con las 73 pruebas como red de seguridad: pasan antes y después de cada commit de `feature/quality`.
+
+### Análisis 2: código integrado
+
+Análisis sobre la rama `feature/quality`, que contiene `develop` (pruebas y convenios) más el refactor, es decir, el mismo código que queda en `develop` tras el merge.
+
+![Dashboard del código integrado](img/04-sonar-final-dashboard.png)
+
+![Cobertura por archivo](img/05-sonar-final-coverage.png)
+
+![Complejidad cognitiva por archivo](img/06-sonar-final-complexity.png)
+
+![Historial de cobertura entre ambos análisis](img/07-sonar-activity.png)
+
+### Comparación de métricas
+
+| Métrica | Código recibido | Código integrado | Requisito |
+|---|---|---|---|
+| Bugs | 0 | **0** | 0 ✅ |
+| Vulnerabilidades | 0 | **0** | 0 ✅ |
+| Code smells | 0 | **0** | ≤ 2 ✅ |
+| Cobertura | 0,0 % (0 de 55 líneas) | **100 %** (51 de 51 líneas) | ≥ 80 % ✅ |
+| Duplicación | 29,1 % (51 líneas) | **0,0 %** | — |
+| Complejidad cognitiva total | 83 | **18** | — |
+| Complejidad cognitiva `ParkingFeeCalculator` | 76 | **4** | — |
+| Complejidad ciclomática `ParkingFeeCalculator` | 19 | **7** (+5 en `VehicleType`) | — |
+| Complejidad ciclomática total | 25 | 28 | — |
+| Líneas de código (incluye 61 del `pom.xml`) | 152 | 164 | — |
+| Quality gate | Passed | Passed | — |
+
+**Qué cambió y por qué:**
+
+- **Cobertura 0 % → 100 %**: es el cambio principal y el que exigía la pauta. Lo produjeron las 73 pruebas de los desafíos 1 a 3. Cada línea y cada rama de las cuatro clases queda ejecutada (JaCoCo reporta lo mismo).
+- **Duplicación 29,1 % → 0 %**: al pasar las diferencias entre vehículos a datos (`VehicleType`), desaparecen los tres bloques copiados.
+- **Complejidad cognitiva 83 → 18**: `ParkingFeeCalculator` baja de 76 a 4 al reemplazar el anidamiento por cláusulas de guarda. El 18 restante se reparte en métodos pequeños: `PenaltyCalculator` 7, `AgreementDiscount` 4, `ParkingFeeCalculator` 4 y `VehicleType` 3.
+- **La complejidad ciclomática total sube de 25 a 28**, aunque el código es más simple. Se explica porque se agregó funcionalidad: `AgreementDiscount` aporta 10. La parte de cobro baja de 19 a 12 (`ParkingFeeCalculator` 7 + `VehicleType` 5).
+- **Bugs, vulnerabilidades y code smells se mantienen en 0**: el código nuevo no introdujo issues.
