@@ -172,4 +172,61 @@ Observación: si el vehículo está en zona reservada y además es reincidente, 
 
 ## Desafío 3: Convenios con TDD
 
+`AgreementDiscount.apply(int fee, String agreement, int purchaseAmount)` se construyó en la rama `feature/tdd` con ciclos **rojo → verde → refactor**: cada regla entra primero como prueba que falla (commit `test(red)`), luego con el código mínimo que la hace pasar (commit `feat(green)`), y cuando el diseño lo pidió, con un commit `refactor` que mantiene todo en verde.
+
+### Ciclos y evidencia
+
+Cada commit se exportó por separado (`git archive`) y se ejecutó `./mvnw test` sobre él. Resultado:
+
+| # | Commit | Fase | Regla | Pruebas (fallos) |
+|---|---|---|---|---|
+| 1 | `224c3cd` sin convenio se conserva la tarifa | 🔴 red | R1 | 54 (3 fallan) |
+| | `cd777a1` retornar la tarifa cuando no hay convenio | 🟢 green | | 54 (0) |
+| 2 | `8c2ddad` STUDENT descuenta 30 % y descarta decimales | 🔴 red | R2 | 56 (2 fallan) |
+| | `a23c949` aplicar 30 % al convenio STUDENT | 🟢 green | | 56 (0) |
+| 3 | `26620e2` STAFF descuenta 50 % | 🔴 red | R2 | 58 (2 fallan) |
+| | `1bf3604` aplicar 50 % al convenio STAFF | 🟢 green | | 58 (0) |
+| 4 | `e872a4b` compras ≥ $20.000 rebajan $1.000 después del convenio | 🔴 red | R3 | 61 (2 fallan) |
+| | `6575aa6` rebajar $1.000 por compras sobre el umbral | 🟢 green | | 61 (0) |
+| 5 | `912548f` el monto final nunca es menor que $0 | 🔴 red | R4 | 64 (2 fallan) |
+| | `b9952ae` limitar el monto final a un mínimo de $0 | 🟢 green | | 64 (0) |
+| | `72973fb` extraer constantes y cálculo del descuento | 🔵 refactor | | 64 (0) |
+| 6 | `3ee3a20` convenio desconocido lanza `IllegalArgumentException` | 🔴 red | R5 | 66 (2 fallan) |
+| | `8842cf9` rechazar convenios desconocidos | 🟢 green | | 66 (0) |
+| 7 | `325c3e2` tarifa negativa lanza `IllegalArgumentException` | 🔴 red | R5 | 69 (2 fallan) |
+| | `79e99f8` validar que la tarifa no sea negativa | 🟢 green | | 69 (0) |
+| 8 | `cdd76fb` compras negativas lanzan `IllegalArgumentException` | 🔴 red | R5 | 71 (2 fallan) |
+| | `2cb9149` validar que el monto de compras no sea negativo | 🟢 green | | 71 (0) |
+| 9 | `1f4d0c4` tarifas grandes no desbordan el cálculo | 🔴 red | R2 | 73 (2 fallan) |
+| | `472bac0` calcular el descuento con aritmética `long` | 🟢 green | | 73 (0) |
+| | `aae1882` extraer validación de montos y documentar | 🔵 refactor | | 73 (0) |
+
+Los totales incluyen las 51 pruebas de los desafíos 1 y 2, que siguen pasando en todos los commits. En los commits rojos el código compila (el primero agrega solo un esqueleto que retorna 0), así que el fallo es siempre una aserción y no un error de compilación.
+
+### Casos de prueba (`AgreementDiscountTest`)
+
+| Regla | Tarifa | Convenio | Compras | Esperado | Por qué |
+|---|---|---|---|---|---|
+| R1 | 2.400 | `null`, `""`, `"   "` | 0 | $2.400 | Sin convenio no hay descuento |
+| R2 | 2.400 | STUDENT | 0 | $1.680 | Ejemplo del enunciado |
+| R2 | 1.001 | STUDENT | 0 | $700 | 700,7 → se descartan decimales |
+| R2 | 2.400 | STAFF | 0 | $1.200 | 50 % |
+| R2 | 999 | STAFF | 0 | $499 | 499,5 → se descartan decimales |
+| R3 | 2.400 | `null` | 20.000 | $1.400 | Ejemplo del enunciado, límite exacto |
+| R3 | 2.400 | `null` | 19.999 | $2.400 | Justo bajo el umbral |
+| R3 | 2.400 | STUDENT | 25.000 | $680 | Rebaja **después** del convenio (antes daría $980) |
+| R4 | 1.200 | STAFF | 25.000 | $0 | Ejemplo del enunciado (600 − 1.000) |
+| R4 | 500 / 1.000 | `null` | 20.000 | $0 | Negativo y cero exacto |
+| R5 | 2.400 | `VIP`, `student` | 0 | `IllegalArgumentException("Agreement without barrier")` | Convenio desconocido (los nombres distinguen mayúsculas) |
+| R5 | -1 / -2.400 | STUDENT | 0 | `IllegalArgumentException` | Tarifa negativa |
+| R5 | 0 | STUDENT | 0 | $0 | Tarifa $0 es válida (límite) |
+| R5 | 2.400 | `null` | -1 / -20.000 | `IllegalArgumentException` | Compras negativas |
+| R2 | 2.147.483.647 | STUDENT / STAFF | 0 | $1.503.238.552 / $1.073.741.823 | `fee * 70` desborda `int`; se calcula en `long` |
+
+**Supuestos:** un convenio formado solo por espacios se trata como vacío (R1), y los nombres de convenio distinguen mayúsculas, igual que los tipos de vehículo de `ParkingFeeCalculator`.
+
+### Diseño resultante
+
+`apply` valida las entradas, aplica el convenio con un `switch` (el `default` rechaza los desconocidos), descuenta la rebaja por compras y acota a 0 con `Math.max`. El descuento usa división entera sobre `long`, que descarta los decimales y evita el desbordamiento. Cobertura de `AgreementDiscount`: 100 % de líneas y ramas.
+
 ## Desafío 4: Calidad con SonarQube
