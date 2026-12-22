@@ -6,12 +6,16 @@ package cl.ufro.isoft.parking;
 public class AgreementDiscount {
 
     public int apply(int fee, String agreement, int purchaseAmount) {
+        int amount = fee;
         if ("STUDENT".equals(agreement)) {
-            return fee * 70 / 100;
+            amount = fee * 70 / 100;
         }
         if ("STAFF".equals(agreement)) {
-            return fee * 50 / 100;
+            amount = fee * 50 / 100;
         }
-        return fee;
+        if (purchaseAmount >= 20000) {
+            amount = amount - 1000;
+        }
+        return amount;
     }
 }
