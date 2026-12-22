@@ -85,4 +85,13 @@ class AgreementDiscountTest {
     void rejectsNegativePurchaseAmount(int purchases) {
         assertThrows(IllegalArgumentException.class, () -> discount.apply(2400, null, purchases));
     }
+
+    @ParameterizedTest(name = "R2: tarifa máxima ${0} con {1} no desborda -> ${2}")
+    @CsvSource({
+        "2147483647, STUDENT, 1503238552",
+        "2147483647, STAFF,   1073741823"
+    })
+    void largeFeesDoNotOverflow(int fee, String agreement, int expected) {
+        assertEquals(expected, discount.apply(fee, agreement, 0));
+    }
 }
