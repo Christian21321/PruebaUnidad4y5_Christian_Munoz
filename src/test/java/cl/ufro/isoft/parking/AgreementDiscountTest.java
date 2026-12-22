@@ -79,4 +79,10 @@ class AgreementDiscountTest {
     void acceptsZeroFee() {
         assertEquals(0, discount.apply(0, "STUDENT", 0));
     }
+
+    @ParameterizedTest(name = "R5: compras negativas ${0} lanzan IllegalArgumentException")
+    @ValueSource(ints = {-1, -20000})
+    void rejectsNegativePurchaseAmount(int purchases) {
+        assertThrows(IllegalArgumentException.class, () -> discount.apply(2400, null, purchases));
+    }
 }
