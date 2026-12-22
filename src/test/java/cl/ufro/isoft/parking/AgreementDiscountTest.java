@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -17,5 +18,14 @@ class AgreementDiscountTest {
     @ValueSource(strings = {"   "})
     void withoutAgreementKeepsFee(String agreement) {
         assertEquals(2400, discount.apply(2400, agreement, 0));
+    }
+
+    @ParameterizedTest(name = "R2: STUDENT sobre ${0} -> ${1}")
+    @CsvSource({
+        "2400, 1680",
+        "1001, 700"
+    })
+    void studentGetsThirtyPercentOff(int fee, int expected) {
+        assertEquals(expected, discount.apply(fee, "STUDENT", 0));
     }
 }
