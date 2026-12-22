@@ -5,17 +5,30 @@ package cl.ufro.isoft.parking;
  */
 public class AgreementDiscount {
 
+    private static final int STUDENT_DISCOUNT_PERCENT = 30;
+    private static final int STAFF_DISCOUNT_PERCENT = 50;
+    private static final int PURCHASE_THRESHOLD = 20_000;
+    private static final int PURCHASE_REBATE = 1_000;
+
     public int apply(int fee, String agreement, int purchaseAmount) {
-        int amount = fee;
-        if ("STUDENT".equals(agreement)) {
-            amount = fee * 70 / 100;
-        }
-        if ("STAFF".equals(agreement)) {
-            amount = fee * 50 / 100;
-        }
-        if (purchaseAmount >= 20000) {
-            amount = amount - 1000;
+        int amount = applyAgreement(fee, agreement);
+        if (purchaseAmount >= PURCHASE_THRESHOLD) {
+            amount -= PURCHASE_REBATE;
         }
         return Math.max(0, amount);
+    }
+
+    private static int applyAgreement(int fee, String agreement) {
+        if ("STUDENT".equals(agreement)) {
+            return discount(fee, STUDENT_DISCOUNT_PERCENT);
+        }
+        if ("STAFF".equals(agreement)) {
+            return discount(fee, STAFF_DISCOUNT_PERCENT);
+        }
+        return fee;
+    }
+
+    private static int discount(int fee, int percent) {
+        return fee * (100 - percent) / 100;
     }
 }
