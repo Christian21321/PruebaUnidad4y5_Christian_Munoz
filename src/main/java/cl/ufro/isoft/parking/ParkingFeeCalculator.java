@@ -15,7 +15,7 @@ public class ParkingFeeCalculator {
         }
         if (vehicleType != null) {
             if (vehicleType.equals("CAR")) {
-                if (minutes < 15) {
+                if (minutes <= 15) {
                     total = 0;
                 } else {
                     hours = minutes / 60;
@@ -32,7 +32,7 @@ public class ParkingFeeCalculator {
                 }
             } else {
                 if (vehicleType.equals("MOTORCYCLE")) {
-                    if (minutes < 15) {
+                    if (minutes <= 15) {
                         total = 0;
                     } else {
                         hours = minutes / 60;
@@ -49,7 +49,7 @@ public class ParkingFeeCalculator {
                     }
                 } else {
                     if (vehicleType.equals("PICKUP")) {
-                        if (minutes < 15) {
+                        if (minutes <= 15) {
                             total = 0;
                         } else {
                             hours = minutes / 60;
