@@ -47,4 +47,14 @@ class AgreementDiscountTest {
     void purchasesOfTwentyThousandOrMoreTakeOffOneThousand(int fee, String agreement, int purchases, int expected) {
         assertEquals(expected, discount.apply(fee, agreement, purchases));
     }
+
+    @ParameterizedTest(name = "R4: ${0}, convenio {1}, compras ${2} -> ${3}")
+    @CsvSource(nullValues = "null", value = {
+        "1200, STAFF, 25000, 0",
+        "500,  null,  20000, 0",
+        "1000, null,  20000, 0"
+    })
+    void finalAmountIsNeverNegative(int fee, String agreement, int purchases, int expected) {
+        assertEquals(expected, discount.apply(fee, agreement, purchases));
+    }
 }
