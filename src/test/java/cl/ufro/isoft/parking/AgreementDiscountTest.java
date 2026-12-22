@@ -28,4 +28,13 @@ class AgreementDiscountTest {
     void studentGetsThirtyPercentOff(int fee, int expected) {
         assertEquals(expected, discount.apply(fee, "STUDENT", 0));
     }
+
+    @ParameterizedTest(name = "R2: STAFF sobre ${0} -> ${1}")
+    @CsvSource({
+        "2400, 1200",
+        "999,  499"
+    })
+    void staffGetsFiftyPercentOff(int fee, int expected) {
+        assertEquals(expected, discount.apply(fee, "STAFF", 0));
+    }
 }
