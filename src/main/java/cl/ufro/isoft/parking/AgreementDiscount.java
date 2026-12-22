@@ -9,6 +9,9 @@ public class AgreementDiscount {
         if ("STUDENT".equals(agreement)) {
             return fee * 70 / 100;
         }
+        if ("STAFF".equals(agreement)) {
+            return fee * 50 / 100;
+        }
         return fee;
     }
 }
