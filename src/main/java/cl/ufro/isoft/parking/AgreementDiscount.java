@@ -19,13 +19,14 @@ public class AgreementDiscount {
     }
 
     private static int applyAgreement(int fee, String agreement) {
-        if ("STUDENT".equals(agreement)) {
-            return discount(fee, STUDENT_DISCOUNT_PERCENT);
+        if (agreement == null || agreement.isBlank()) {
+            return fee;
         }
-        if ("STAFF".equals(agreement)) {
-            return discount(fee, STAFF_DISCOUNT_PERCENT);
-        }
-        return fee;
+        return switch (agreement) {
+            case "STUDENT" -> discount(fee, STUDENT_DISCOUNT_PERCENT);
+            case "STAFF" -> discount(fee, STAFF_DISCOUNT_PERCENT);
+            default -> throw new IllegalArgumentException("Agreement without barrier");
+        };
     }
 
     private static int discount(int fee, int percent) {
