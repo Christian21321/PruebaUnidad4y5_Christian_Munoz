@@ -36,6 +36,6 @@ public class AgreementDiscount {
     }
 
     private static int discount(int fee, int percent) {
-        return fee * (100 - percent) / 100;
+        return (int) ((long) fee * (100 - percent) / 100);
     }
 }
